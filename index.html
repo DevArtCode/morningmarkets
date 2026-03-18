@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MorningMarkets — Le briefing financier du matin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-dim: rgba(201,168,76,0.12);
+    --gold-border: rgba(201,168,76,0.25);
+    --bg: #0a0a0e;
+    --bg2: #0f0f15;
+    --bg3: #141420;
+    --border: rgba(255,255,255,0.06);
+    --text: #e8e6df;
+    --muted: #6b6b7a;
+    --green: #34c759;
+    --red: #ff453a;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+  /* ── TOP BANNER ── */
+  .top-banner {
+    background: linear-gradient(90deg, rgba(201,168,76,0.15), rgba(201,168,76,0.08), rgba(201,168,76,0.15));
+    border-bottom: 1px solid var(--gold-border);
+    text-align: center;
+    padding: 10px 24px;
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .top-banner strong { color: #fff; }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    padding: 18px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(10,10,14,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold); }
+  .logo span { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 24px; }
+  .nav-price { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+  .nav-price strong { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: #0a0a0e;
+    font-size: 13px; font-weight: 600;
+    padding: 10px 22px; border-radius: 6px;
+    text-decoration: none; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 92vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 80px 24px 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; top: 40%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 900px; height: 500px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gold-dim); border: 1px solid var(--gold-border);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 7px 16px; border-radius: 20px; margin-bottom: 32px;
+    animation: fadeUp 0.5s ease both;
+  }
+  .live-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 2s ease infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(40px, 6.5vw, 82px);
+    font-weight: 900; line-height: 1.05;
+    letter-spacing: -1px; color: #fff;
+    max-width: 860px; margin-bottom: 24px;
+    animation: fadeUp 0.5s 0.1s ease both;
+  }
+  h1 em { font-style: italic; color: var(--gold); }
+
+  .hero-sub {
+    font-size: 18px; font-weight: 300; color: var(--muted);
+    max-width: 520px; line-height: 1.75; margin-bottom: 20px;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .hero-proof {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--muted); margin-bottom: 40px;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+  .hero-proof span { color: var(--green); font-weight: 600; }
+
+  .hero-offer {
+    background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.04));
+    border: 1px solid var(--gold-border);
+    border-radius: 14px; padding: 22px 32px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s 0.25s ease both;
+  }
+  .hero-offer-line1 {
+    font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px;
+  }
+  .hero-offer-line1 strong { color: var(--gold); }
+  .hero-offer-line2 { font-size: 13px; color: var(--muted); }
+  .hero-offer-line2 s { color: #444; }
+
+  .hero-cta {
+    background: var(--gold); color: #0a0a0e;
+    font-size: 16px; font-weight: 600;
+    padding: 17px 40px; border-radius: 10px;
+    text-decoration: none; display: inline-block;
+    transition: all 0.2s;
+    box-shadow: 0 0 60px rgba(201,168,76,0.2);
+    animation: fadeUp 0.5s 0.3s ease both;
+  }
+  .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 12px 50px rgba(201,168,76,0.3); }
+
+  .hero-microcopy {
+    margin-top: 14px; font-size: 12px; color: var(--muted);
+    animation: fadeUp 0.5s 0.35s ease both;
+  }
+
+  /* ── TICKER ── */
+  .ticker-wrap {
+    width: 100%; overflow: hidden;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    background: var(--bg2); padding: 11px 0; margin-top: 56px;
+    animation: fadeUp 0.5s 0.4s ease both;
+  }
+  .ticker { display: flex; gap: 48px; animation: tickerScroll 35s linear infinite; white-space: nowrap; width: max-content; }
+  .ticker-item { display: flex; align-items: center; gap: 10px; font-family: 'DM Mono', monospace; font-size: 11px; }
+  .ticker-name { color: var(--muted); letter-spacing: 1px; }
+  .ticker-price { color: var(--text); font-weight: 500; }
+  .up { color: var(--green); } .down { color: var(--red); }
+  .ticker-sep { color: #222; }
+  @keyframes tickerScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ── SOCIAL PROOF ── */
+  .social-proof {
+    max-width: 900px; margin: 0 auto; padding: 70px 24px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+    background: var(--border); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  }
+  .stat-block {
+    background: var(--bg2); padding: 36px 32px; text-align: center;
+  }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 8px; }
+  .stat-label { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── PREVIEW ── */
+  .preview-section {
+    max-width: 1100px; margin: 0 auto; padding: 70px 24px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center;
+  }
+  .preview-text .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .preview-text h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,3.5vw,42px); font-weight: 700; color: #fff; margin-bottom: 16px; line-height: 1.2; }
+  .preview-text p { font-size: 15px; color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
+
+  .preview-bullets { margin-bottom: 32px; }
+  .preview-bullet { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text); }
+  .preview-bullet:last-child { border-bottom: none; }
+  .preview-bullet-icon { color: var(--gold); font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .preview-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);
+    transition: transform 0.5s ease;
+  }
+  .preview-card:hover { transform: perspective(1200px) rotateY(0deg) rotateX(0deg); }
+  .preview-header { background: linear-gradient(135deg, #0f0f15, #1a1a2e); border-bottom: 2px solid var(--gold); padding: 18px 22px; display: flex; justify-content: space-between; align-items: center; }
+  .preview-logo { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--gold); }
+  .preview-logo span { color: var(--text); }
+  .preview-date { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); }
+  .preview-body { padding: 18px 22px; }
+  .preview-headline { font-size: 14px; font-weight: 600; color: #fff; border-left: 2px solid var(--gold); padding-left: 10px; margin-bottom: 16px; line-height: 1.4; }
+  .preview-sl { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+  .preview-story { margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+  .preview-story:last-of-type { border-bottom: none; }
+  .preview-stitle { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .pb { font-size: 8px; padding: 2px 6px; border-radius: 3px; font-weight: 700; }
+  .bullish { background: rgba(52,199,89,0.15); color: var(--green); }
+  .bearish { background: rgba(255,69,58,0.15); color: var(--red); }
+  .neutre  { background: rgba(100,100,120,0.2); color: #888; }
+  .preview-stext { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .preview-prices { display: flex; gap: 8px; margin-top: 12px; }
+  .ppc { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; }
+  .ppt { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-bottom: 2px; }
+  .ppv { font-size: 13px; font-weight: 700; color: #fff; }
+  .ppc { font-size: 10px; font-weight: 500; }
+
+  /* ── HOW IT WORKS ── */
+  .hiw { max-width: 900px; margin: 0 auto; padding: 70px 24px; text-align: center; }
+  .hiw h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,44px); font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .hiw-sub { font-size: 15px; color: var(--muted); margin-bottom: 52px; }
+  .hiw-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; position: relative; }
+  .hiw-steps::before {
+    content: '';
+    position: absolute; top: 28px; left: 12.5%; right: 12.5%;
+    height: 1px; background: linear-gradient(90deg, transparent, var(--gold-border), var(--gold-border), transparent);
+  }
+  .hiw-step { padding: 0 16px; }
+  .hiw-step-num {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--bg2); border: 1px solid var(--gold-border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--gold);
+    margin: 0 auto 20px; position: relative; z-index: 1;
+  }
+  .hiw-step h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .hiw-step p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── FEATURES ── */
+  .features { max-width: 1100px; margin: 0 auto; padding: 70px 24px; }
+  .features-header { text-align: center; margin-bottom: 48px; }
+  .section-label { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+  .features-header h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,44px); font-weight: 700; color: #fff; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .feature { background: var(--bg2); padding: 32px 28px; transition: background 0.2s; }
+  .feature:hover { background: var(--bg3); }
+  .feature-icon { font-size: 26px; margin-bottom: 14px; }
+  .feature h3 { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 10px; }
+  .feature p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+  /* ── PRICING ── */
+  .pricing { max-width: 560px; margin: 0 auto; padding: 70px 24px; text-align: center; }
+  .pricing h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,44px); font-weight: 700; color: #fff; margin-bottom: 10px; }
+  .pricing-sub { font-size: 15px; color: var(--muted); margin-bottom: 36px; line-height: 1.6; }
+
+  .price-card-big {
+    background: var(--bg2); border: 1px solid var(--gold-border);
+    border-radius: 20px; padding: 44px 40px; position: relative; overflow: hidden;
+  }
+  .price-card-big::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .offer-badge {
+    display: inline-block;
+    background: rgba(52,199,89,0.15); border: 1px solid rgba(52,199,89,0.3);
+    color: var(--green); font-size: 11px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 24px;
+  }
+
+  .price-steps { margin-bottom: 32px; }
+  .price-step { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .price-step:last-child { border-bottom: none; }
+  .price-step-label { font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .price-step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--gold-dim); border: 1px solid var(--gold-border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--gold); flex-shrink: 0;
+  }
+  .price-step-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 600; }
+  .price-step-val.free { color: var(--green); }
+  .price-step-val.promo { color: var(--gold); }
+  .price-step-val.normal { color: var(--muted); }
+
+  .price-features { text-align: left; margin-bottom: 32px; }
+  .price-feature { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+  .price-feature:last-child { border-bottom: none; }
+  .price-feature::before { content: '✓'; color: var(--green); font-weight: 700; flex-shrink: 0; }
+
+  .btn-full {
+    display: block; width: 100%;
+    background: var(--gold); color: #0a0a0e;
+    font-size: 16px; font-weight: 700;
+    padding: 18px; border-radius: 10px;
+    text-decoration: none; text-align: center;
+    transition: all 0.2s;
+    box-shadow: 0 0 40px rgba(201,168,76,0.15);
+  }
+  .btn-full:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(201,168,76,0.25); }
+
+  .trial-note { font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+
+  /* ── OBJECTIONS ── */
+  .objections { max-width: 700px; margin: 0 auto; padding: 70px 24px; }
+  .objections h2 { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 700; color: #fff; margin-bottom: 36px; text-align: center; }
+  .obj-item { border-bottom: 1px solid var(--border); padding: 20px 0; }
+  .obj-q { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 9px; display: flex; gap: 10px; }
+  .obj-q::before { content: '→'; color: var(--gold); flex-shrink: 0; }
+  .obj-a { font-size: 14px; color: var(--muted); line-height: 1.75; padding-left: 24px; }
+
+  /* ── CTA BOTTOM ── */
+  .cta-bottom {
+    max-width: 700px; margin: 0 auto; padding: 70px 24px;
+    text-align: center;
+  }
+  .cta-bottom h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,48px); font-weight: 900; color: #fff; margin-bottom: 16px; line-height: 1.1; }
+  .cta-bottom h2 em { font-style: italic; color: var(--gold); }
+  .cta-bottom p { font-size: 16px; color: var(--muted); margin-bottom: 36px; line-height: 1.7; }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--gold); }
+  .footer-logo span { color: var(--text); }
+  .footer-legal { font-size: 11px; color: var(--muted); max-width: 520px; line-height: 1.6; text-align: right; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-price { display: none; }
+    .preview-section { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .social-proof { grid-template-columns: 1fr; }
+    .hiw-steps { grid-template-columns: repeat(2,1fr); }
+    .hiw-steps::before { display: none; }
+    .preview-card { transform: none; }
+    footer { flex-direction: column; }
+    .footer-legal { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BANNER -->
+<div class="top-banner">
+  🎁 Offre de lancement — <strong>14 jours gratuits</strong> puis le 1er mois à <strong>1€</strong>. Ensuite 2,99€/mois seulement.
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Morning<span>Markets</span></div>
+  <div class="nav-right">
+    <div class="nav-price">Puis <strong>2,99€</strong>/mois</div>
+    <a href="#pricing" class="nav-cta">Commencer gratuitement</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow"><div class="live-dot"></div>Briefing financier · 7j/7 · Avant 7h</div>
+
+  <h1>Les marchés mondiaux,<br><em>lus pour toi</em> chaque matin</h1>
+
+  <p class="hero-sub">Bourse FR, Big Tech US, Crypto, Macro. Analysé et synthétisé chaque matin. Prêt en 5 minutes dans ta boîte mail.</p>
+
+  <div class="hero-proof">
+    <span>✓ Zéro pub</span>&nbsp;·&nbsp;
+    <span>✓ Zéro jargon inutile</span>&nbsp;·&nbsp;
+    <span>✓ Résiliable en 1 clic</span>
+  </div>
+
+  <div class="hero-offer">
+    <div class="hero-offer-line1">14 jours gratuits · puis 1er mois à <strong>1€</strong></div>
+    <div class="hero-offer-line2">Ensuite <s>9€</s> seulement <strong style="color:var(--gold)">2,99€/mois</strong> · Sans engagement</div>
+  </div>
+
+  <a href="#pricing" class="hero-cta">Recevoir mon premier briefing demain →</a>
+  <p class="hero-microcopy">Aucune carte bancaire requise pour l'essai · Annulation en 30 secondes</p>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <div class="ticker-item"><span class="ticker-name">AAPL</span><span class="ticker-price">257.46</span><span class="ticker-change down">▼ -1.08%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">NVDA</span><span class="ticker-price">875.50</span><span class="ticker-change up">▲ +3.21%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">MC.PA</span><span class="ticker-price">502.20</span><span class="ticker-change down">▼ -0.71%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">BTC</span><span class="ticker-price">69 420$</span><span class="ticker-change down">▼ -2.10%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">CAC 40</span><span class="ticker-price">8 124</span><span class="ticker-change up">▲ +0.34%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">S&P 500</span><span class="ticker-price">5 234</span><span class="ticker-change up">▲ +0.61%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">EUR/USD</span><span class="ticker-price">1.0842</span><span class="ticker-change down">▼ -0.22%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">OR</span><span class="ticker-price">2 318$</span><span class="ticker-change up">▲ +0.91%</span></div>
+      <span class="ticker-sep">·</span>
+      <!-- loop -->
+      <div class="ticker-item"><span class="ticker-name">AAPL</span><span class="ticker-price">257.46</span><span class="ticker-change down">▼ -1.08%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">NVDA</span><span class="ticker-price">875.50</span><span class="ticker-change up">▲ +3.21%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">MC.PA</span><span class="ticker-price">502.20</span><span class="ticker-change down">▼ -0.71%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">BTC</span><span class="ticker-price">69 420$</span><span class="ticker-change down">▼ -2.10%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">CAC 40</span><span class="ticker-price">8 124</span><span class="ticker-change up">▲ +0.34%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">S&P 500</span><span class="ticker-price">5 234</span><span class="ticker-change up">▲ +0.61%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">EUR/USD</span><span class="ticker-price">1.0842</span><span class="ticker-change down">▼ -0.22%</span></div>
+      <span class="ticker-sep">·</span>
+      <div class="ticker-item"><span class="ticker-name">OR</span><span class="ticker-price">2 318$</span><span class="ticker-change up">▲ +0.91%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="social-proof reveal">
+  <div class="stat-block">
+    <div class="stat-number">7j/7</div>
+    <div class="stat-label">Briefing chaque matin<br>avant 7h, week-ends inclus</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-number">4</div>
+    <div class="stat-label">Univers couverts dans<br>un seul email de 5 min</div>
+  </div>
+  <div class="stat-block">
+    <div class="stat-number">0€</div>
+    <div class="stat-label">Pendant 14 jours,<br>sans carte bancaire</div>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<div class="preview-section reveal" id="preview">
+  <div class="preview-text">
+    <div class="section-label">Exemple réel</div>
+    <h2>Tout ce qui compte,<br>rien de superflu</h2>
+    <p>Chaque matin, notre équipe analyse les actualités des dernières 24h et te livre un briefing structuré, clair et actionnable.</p>
+    <div class="preview-bullets">
+      <div class="preview-bullet"><span class="preview-bullet-icon">📅</span>L'agenda économique du jour avec les événements à surveiller</div>
+      <div class="preview-bullet"><span class="preview-bullet-icon">📰</span>Les 5-6 news les plus importantes, analysées et contextualisées</div>
+      <div class="preview-bullet"><span class="preview-bullet-icon">⚡</span>Un signal cross-marchés quand un événement touche tout à la fois</div>
+      <div class="preview-bullet"><span class="preview-bullet-icon">📈</span>Les prix et variations des actifs clés en temps réel</div>
+    </div>
+    <a href="#pricing" class="nav-cta" style="font-size:14px;padding:12px 24px;">Commencer gratuitement →</a>
+  </div>
+
+  <div class="preview-card">
+    <div class="preview-header">
+      <div class="preview-logo">Morning<span>Markets</span></div>
+      <div class="preview-date">MERCREDI 18 MARS 2026 · 7:00</div>
+    </div>
+    <div class="preview-body">
+      <div class="preview-headline">Tensions Iran : les marchés mondiaux sous pression</div>
+      <div class="preview-sl">🇺🇸 Big Tech US</div>
+      <div class="preview-story">
+        <div class="preview-stitle">NVIDIA abandonne les puces H200 pour la Chine <span class="pb neutre">Neutre</span></div>
+        <div class="preview-stext">NVIDIA accélère Vera Rubin, repositionnement stratégique majeur à surveiller sur le moyen terme.</div>
+      </div>
+      <div class="preview-sl">₿ Crypto</div>
+      <div class="preview-story">
+        <div class="preview-stitle">Bitcoin recule sous 70k$ <span class="pb bearish">Bearish</span></div>
+        <div class="preview-stext">Contexte risk-off global. Accumulation retail visible — signal de conviction long terme selon Santiment.</div>
+      </div>
+      <div class="preview-sl">🌍 Macro</div>
+      <div class="preview-story">
+        <div class="preview-stitle">BofA signale des ventes massives sur S&P et Nasdaq <span class="pb bearish">Bearish</span></div>
+        <div class="preview-stext">Les fonds systématiques ont vendu massivement la semaine passée. Rebond technique possible à court terme.</div>
+      </div>
+      <div class="preview-prices">
+        <div class="ppc"><div class="ppt">AAPL</div><div class="ppv">257.46</div><div class="down" style="font-size:10px">▼ -1.08%</div></div>
+        <div class="ppc"><div class="ppt">MC.PA</div><div class="ppv">502.20</div><div class="down" style="font-size:10px">▼ -0.71%</div></div>
+        <div class="ppc"><div class="ppt">NVDA</div><div class="ppv">875.50</div><div class="up" style="font-size:10px">▲ +3.21%</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="hiw reveal">
+  <div class="section-label" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:14px;">Comment ça fonctionne</div>
+  <h2>Analysé et vérifié chaque matin</h2>
+  <p class="hiw-sub">Un processus rigoureux, tous les jours sans exception.</p>
+  <div class="hiw-steps">
+    <div class="hiw-step">
+      <div class="hiw-step-num">1</div>
+      <h3>Collecte</h3>
+      <p>Les sources financières clés sont analysées chaque nuit — presse spécialisée, données de marché, agences de presse.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-step-num">2</div>
+      <h3>Analyse</h3>
+      <p>Les actualités sont sélectionnées, contextualisées et synthétisées selon leur pertinence pour les investisseurs particuliers.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-step-num">3</div>
+      <h3>Vérification</h3>
+      <p>Le briefing est contrôlé et structuré avant envoi. Qualité constante, même les week-ends et jours fériés.</p>
+    </div>
+    <div class="hiw-step">
+      <div class="hiw-step-num">4</div>
+      <h3>Livraison</h3>
+      <p>Dans ta boîte mail avant 7h. Tu lis pendant ton café, avant que les marchés n'ouvrent.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features reveal">
+  <div class="features-header">
+    <div class="section-label">Ce qui est inclus</div>
+    <h2>Tout ce que Bloomberg fait,<br>pour moins qu'un café</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-icon">🇫🇷</div>
+      <h3>Bourse Française</h3>
+      <p>CAC 40, small & mid caps, actualités des entreprises françaises cotées. Le marché que tu connais, décrypté.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🇺🇸</div>
+      <h3>Big Tech US</h3>
+      <p>NASDAQ, earnings, IA et semi-conducteurs. Les géants américains qui font bouger les marchés mondiaux.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">₿</div>
+      <h3>Crypto & Web3</h3>
+      <p>Bitcoin, Ethereum, stablecoins et régulation. Ton signal crypto du matin, sans le bruit des réseaux sociaux.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">🌍</div>
+      <h3>Macro & Taux</h3>
+      <p>Fed, BCE, inflation, géopolitique. Le contexte qui explique tout — celui que la plupart des investisseurs négligent.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">📅</div>
+      <h3>Calendrier économique</h3>
+      <p>Chaque briefing inclut l'agenda du jour. Tu sais toujours ce qui peut faire bouger les marchés avant qu'ils ouvrent.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">⚡</div>
+      <h3>Alertes cross-marchés</h3>
+      <p>Quand un événement touche tout à la fois — décision Fed, crise géopolitique — il est mis en avant séparément.</p>
+    </div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<div class="pricing reveal" id="pricing">
+  <h2>Une offre, claire et honnête</h2>
+  <p class="pricing-sub">Pas de formules compliquées. Pas de frais cachés.<br>Essaie sans risque, reste seulement si ça t'apporte de la valeur.</p>
+
+  <div class="price-card-big">
+    <div class="offer-badge">🎁 Offre de lancement</div>
+
+    <div class="price-steps">
+      <div class="price-step">
+        <div class="price-step-label"><div class="price-step-num">1</div>Aujourd'hui → J+14</div>
+        <div class="price-step-val free">GRATUIT</div>
+      </div>
+      <div class="price-step">
+        <div class="price-step-label"><div class="price-step-num">2</div>Le 1er mois</div>
+        <div class="price-step-val promo">1€</div>
+      </div>
+      <div class="price-step">
+        <div class="price-step-label"><div class="price-step-num">3</div>Ensuite</div>
+        <div class="price-step-val normal">2,99€/mois</div>
+      </div>
+    </div>
+
+    <div class="price-features">
+      <div class="price-feature">Briefing quotidien 7j/7 avant 7h</div>
+      <div class="price-feature">4 univers financiers dans un seul email</div>
+      <div class="price-feature">Calendrier économique du jour inclus</div>
+      <div class="price-feature">Alertes événements cross-marchés</div>
+      <div class="price-feature">Sans engagement · Résiliable en 1 clic</div>
+    </div>
+
+    <a href="#" class="btn-full">Commencer mon essai gratuit — 0€ aujourd'hui</a>
+    <p class="trial-note">Aucune carte bancaire requise pour l'essai gratuit.<br>Tu seras notifié 3 jours avant la fin de la période d'essai.</p>
+  </div>
+</div>
+
+<!-- OBJECTIONS / FAQ -->
+<div class="objections reveal">
+  <h2>On répond franchement</h2>
+  <div class="obj-item">
+    <div class="obj-q">Pourquoi payer si l'info financière est gratuite en ligne ?</div>
+    <div class="obj-a">Parce que le problème ce n'est pas l'accès à l'info, c'est le temps. Trouver, trier, lire et comprendre les actualités des 4 marchés te prend 45-60 minutes. MorningMarkets le fait pour toi en une nuit, tu lis en 5 minutes. À 2,99€/mois, c'est 0,10€ par briefing.</div>
+  </div>
+  <div class="obj-item">
+    <div class="obj-q">C'est un conseil en investissement ?</div>
+    <div class="obj-a">Non. MorningMarkets est un outil d'information et de veille. Le briefing ne constitue pas un conseil en investissement au sens de la directive MIF2. Tu restes seul décisionnaire de tes placements.</div>
+  </div>
+  <div class="obj-item">
+    <div class="obj-q">Comment résilier si je ne suis pas convaincu ?</div>
+    <div class="obj-a">En 1 clic depuis le lien en bas de chaque email. Aucun formulaire, aucun service client à appeler, aucune période de préavis. Immédiat et définitif.</div>
+  </div>
+  <div class="obj-item">
+    <div class="obj-q">Le contenu est-il fiable ?</div>
+    <div class="obj-a">Le briefing est construit à partir de sources spécialisées vérifiées : presse financière de référence, données de marché officielles, agences de presse. Chaque briefing est contrôlé avant envoi.</div>
+  </div>
+</div>
+
+<!-- CTA BOTTOM -->
+<div class="cta-bottom reveal">
+  <h2>Commence <em>demain matin</em><br>à 7h pile.</h2>
+  <p>Inscris-toi maintenant. Ton premier briefing arrive demain. Gratuit pendant 14 jours, puis 1€ le premier mois. Aucun risque.</p>
+  <a href="#pricing" class="hero-cta">Recevoir mon premier briefing →</a>
+  <p style="margin-top:14px;font-size:12px;color:var(--muted)">2,99€/mois après la période d'essai · Sans engagement</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Morning<span>Markets</span></div>
+  <div class="footer-legal">
+    Les informations de MorningMarkets sont fournies à titre informatif uniquement. Elles ne constituent pas un conseil en investissement au sens de la directive MIF2. MorningMarkets n'est pas un conseiller en investissements financiers agréé AMF.
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
